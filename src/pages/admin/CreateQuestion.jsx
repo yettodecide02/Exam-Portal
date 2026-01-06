@@ -10,7 +10,7 @@ export default function CreateQuestion() {
     questionImagePreview: null,
     questionType: "MCQ",
     correctAnswer: "",
-    marks: 1,
+    marks: 4,
     options: Array(4)
       .fill(null)
       .map(() => ({
