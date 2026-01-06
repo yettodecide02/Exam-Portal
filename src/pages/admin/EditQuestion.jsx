@@ -48,7 +48,7 @@ export default function EditQuestion() {
         questionImagePreview: q.questionImage || null,
         questionType: q.questionType,
         correctAnswer: q.correctAnswer,
-        marks: q.marks,
+        marks: Number(q.marks),
         options: q.options.map((o) => ({
           text: o.optionText || "",
           image: o.optionImage || "",
@@ -92,7 +92,7 @@ export default function EditQuestion() {
         questionImage: formData.questionImage || undefined,
         questionType: formData.questionType,
         correctAnswer: formData.correctAnswer,
-        marks: formData.marks,
+        marks: Number(formData.marks),
         options: formData.options.map((o) => ({
           text: o.text || undefined,
           image: o.image || undefined,
