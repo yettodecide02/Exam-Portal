@@ -128,16 +128,16 @@ export default function ResultPage() {
             </div>
           </div>
 
-          <button
+          {/* <button
             onClick={() => setShowDetails(!showDetails)}
             className="text-blue-600 font-medium hover:text-blue-800 transition"
           >
             {showDetails ? "Hide Answer Details ▼" : "Show Answer Details ▶"}
-          </button>
+          </button> */}
         </div>
 
         {/* Detailed Answers */}
-        {showDetails && submission && (
+        {/* {showDetails && submission && (
           <div className="bg-white shadow-lg rounded-xl p-6 space-y-4">
             <h2 className="text-2xl font-bold text-gray-800 mb-4">
               Answer Details
@@ -281,7 +281,7 @@ export default function ResultPage() {
               );
             })}
           </div>
-        )}
+        )} */}
 
         {/* Back Button */}
         <div className="text-center">
