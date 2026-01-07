@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-
+import { Analytics } from "@vercel/analytics/next";
 // Pages
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -124,6 +124,7 @@ export default function App() {
           element={<div className="p-6 text-center">Page Not Found</div>}
         />
       </Routes>
+      <Analytics />
     </BrowserRouter>
   );
 }
