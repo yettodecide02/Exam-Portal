@@ -76,3 +76,19 @@ export const submissionsAPI = {
   getMySubmissions: () => api.get(`/submissions/student/my-submissions`),
   getExamSubmissions: (examId) => api.get(`/submissions/exam/${examId}`),
 };
+
+// Exam Answer Keys APIs
+export const examKeysAPI = {
+  createOrUpdate: (examId, base64Pdf) =>
+    api.post(`/examkeys/${examId}`, {
+      data: base64Pdf,
+    }),
+
+  getByExam: (examId) =>
+    api.get(`/examkeys/${examId}`, {
+      responseType: "blob", 
+    }),
+
+  delete: (keyId) => api.delete(`/examkeys/${keyId}`),
+};
+

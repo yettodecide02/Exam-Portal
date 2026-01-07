@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { examsAPI, submissionsAPI } from "../../api";
-import { Loader, AlertCircle, Clock, CheckCircle, Lock } from "lucide-react";
+import { examsAPI, submissionsAPI, examKeysAPI } from "../../api";
+import {
+  Loader,
+  AlertCircle,
+  Clock,
+  CheckCircle,
+  Lock,
+  Download,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function StudentDashboard() {
@@ -9,6 +16,8 @@ export default function StudentDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(new Date());
+  const [downloadingId, setDownloadingId] = useState(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -58,6 +67,33 @@ export default function StudentDashboard() {
     }
   };
 
+const handleDownloadKey = async (examId, title) => {
+  try {
+    setDownloadingId(examId);
+
+    const res = await examKeysAPI.getByExam(examId); // responseType: blob
+
+    const url = window.URL.createObjectURL(
+      new Blob([res.data], { type: "application/pdf" })
+    );
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${title}-answer-key.pdf`;
+    a.click();
+
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error(err);
+    alert("Failed to download answer key");
+  } finally {
+    setDownloadingId(null);
+  }
+};
+
+
+
+
   const getExamStatus = (exam) => {
     const scheduled = exam.scheduledTime ? new Date(exam.scheduledTime) : null;
     const closeTime = scheduled
@@ -74,8 +110,10 @@ export default function StudentDashboard() {
         Icon: Clock,
       };
     }
+
     if (scheduled && now > closeTime)
       return { status: "expired", label: "Exam Closed", Icon: Lock };
+
     return { status: "available", label: "Available Now", Icon: CheckCircle };
   };
 
@@ -102,82 +140,74 @@ export default function StudentDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-6xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-800">Available Exams</h1>
-          <p className="text-gray-600 mt-2">Select an exam to get started</p>
-        </div>
+        <h1 className="text-3xl font-bold text-gray-800">Available Exams</h1>
 
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-            <AlertCircle className="text-red-600 shrink-0 mt-0.5" size={20} />
+          <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex gap-3">
+            <AlertCircle className="text-red-600" size={20} />
             <p className="text-red-600">{error}</p>
           </div>
         )}
 
-        {exams.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-md p-8 text-center">
-            <p className="text-gray-600">No exams available at the moment</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {exams.map((exam) => {
-              const access = getExamStatus(exam);
-              const StatusIcon = access.Icon;
-              const alreadyTaken = submissions.some(
-                (sub) => sub.examId === exam.id && sub.submitted
-              );
-              const cardStatus = alreadyTaken ? "expired" : access.status;
-              const canStart = access.status === "available" && !alreadyTaken;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {exams.map((exam) => {
+            const access = getExamStatus(exam);
+            const StatusIcon = access.Icon;
 
-              return (
-                <div
-                  key={exam.id}
-                  className={`border rounded-xl p-6 shadow-md hover:shadow-lg transition ${statusColors[cardStatus]}`}
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-xl font-bold text-gray-800">
-                      {exam.title}
-                    </h3>
-                    {alreadyTaken && (
-                      <span className="bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-                        Completed
-                      </span>
-                    )}
-                  </div>
+            const alreadyTaken = submissions.some(
+              (sub) => sub.examId === exam.id && sub.submitted
+            );
 
-                  <div className="text-gray-600 text-sm space-y-2 mt-2">
-                    <p>⏱ Duration: {exam.totalDuration} min</p>
-                    <p>📋 Questions: {exam._count.examQuestions}</p>
-                    {exam.scheduledTime && (
-                      <div className="mt-3 p-2 bg-white rounded border border-gray-300 text-xs">
-                        Scheduled: {formatDate(exam.scheduledTime)}
-                      </div>
-                    )}
-                  </div>
+            const canStart = access.status === "available" && !alreadyTaken;
 
-                  <div className="flex items-center gap-2 mt-4 p-2 rounded-lg bg-white border border-gray-300">
-                    <StatusIcon size={18} className="text-gray-600" />
-                    <span className="text-gray-700 text-sm font-medium">
-                      {access.label}
-                    </span>
-                  </div>
+            return (
+              <div
+                key={exam.id}
+                className={`border rounded-xl p-6 shadow-md ${
+                  statusColors[access.status]
+                }`}
+              >
+                <h3 className="text-xl font-bold">{exam.title}</h3>
 
-                  <button
-                    onClick={() => handleStartExam(exam.id)}
-                    disabled={!canStart}
-                    className={`w-full mt-4 text-white font-medium py-2 rounded-lg transition ${buttonColors[cardStatus]}`}
-                  >
-                    {alreadyTaken
-                      ? "Already Completed"
-                      : canStart
-                      ? "Start Exam"
-                      : "Not Available"}
-                  </button>
+                <div className="text-sm text-gray-600 mt-2 space-y-1">
+                  <p>⏱ {exam.totalDuration} min</p>
+                  <p>📋 {exam._count.examQuestions} questions</p>
                 </div>
-              );
-            })}
-          </div>
-        )}
+
+                <div className="flex items-center gap-2 mt-3 text-sm">
+                  <StatusIcon size={16} />
+                  {access.label}
+                </div>
+
+                {/* START EXAM */}
+                <button
+                  onClick={() => handleStartExam(exam.id)}
+                  disabled={!canStart}
+                  className={`w-full mt-4 py-2 rounded-lg text-white ${
+                    buttonColors[access.status]
+                  }`}
+                >
+                  {alreadyTaken ? "Completed" : "Start Exam"}
+                </button>
+
+                {exam.hasAnswerKey && access.status === "expired" && (
+                  <button
+                    onClick={() => handleDownloadKey(exam.id, exam.title)}
+                    disabled={downloadingId === exam.id}
+                    className="w-full mt-2 flex justify-center gap-2 items-center py-2 rounded-lg text-sm bg-indigo-600 hover:bg-indigo-700 text-white"
+                  >
+                    {downloadingId === exam.id ? (
+                      <Loader size={16} className="animate-spin" />
+                    ) : (
+                      <Download size={16} />
+                    )}
+                    Download Answer Key
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
