@@ -8,6 +8,7 @@ export default function QuestionManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(null);
+  const [subjectFilter, setSubjectFilter] = useState("ALL");
 
   useEffect(() => {
     fetchQuestions();
@@ -39,11 +40,16 @@ export default function QuestionManagement() {
     }
   };
 
+  const filteredQuestions =
+    subjectFilter === "ALL"
+      ? questions
+      : questions.filter((q) => q.subject === subjectFilter);
+
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex justify-between items-center mb-3">
           <div>
             <h1 className="text-3xl font-bold text-slate-800">Questions</h1>
             <p className="text-slate-600 mt-1">
@@ -60,6 +66,23 @@ export default function QuestionManagement() {
           </Link>
         </div>
 
+        {/* Subject Filter */}
+        <div className="flex gap-2 mb-6">
+          {["ALL", "MATH", "PHYSICS", "CHEMISTRY"].map((s) => (
+            <button
+              key={s}
+              onClick={() => setSubjectFilter(s)}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                subjectFilter === s
+                  ? "bg-indigo-600 text-white"
+                  : "bg-white border hover:bg-slate-50"
+              }`}
+            >
+              {s === "ALL" ? "All Subjects" : s}
+            </button>
+          ))}
+        </div>
+
         {/* Error */}
         {error && (
           <div className="mb-6 flex gap-3 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl">
@@ -73,27 +96,16 @@ export default function QuestionManagement() {
           <div className="flex justify-center py-16">
             <Loader size={32} className="animate-spin text-indigo-500" />
           </div>
-        ) : questions.length === 0 ? (
-          /* Empty */
+        ) : filteredQuestions.length === 0 ? (
           <div className="bg-white rounded-2xl shadow p-12 text-center">
             <h3 className="text-xl font-bold text-slate-800 mb-2">
-              No questions yet
+              No questions found
             </h3>
-            <p className="text-slate-600 mb-6">
-              Start building your question bank
-            </p>
-            <Link
-              to="/admin/questions/create"
-              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-semibold"
-            >
-              <Plus size={18} />
-              Create Question
-            </Link>
+            <p className="text-slate-600">Try switching subject filters</p>
           </div>
         ) : (
-          /* List */
           <div className="space-y-4">
-            {questions.map((q) => (
+            {filteredQuestions.map((q) => (
               <div
                 key={q.id}
                 className="bg-white rounded-2xl shadow hover:shadow-lg transition border-l-4 border-indigo-500 p-6"
@@ -116,9 +128,23 @@ export default function QuestionManagement() {
                           ? "MCQ"
                           : "Fill in the Blanks"}
                       </Badge>
+
                       <Badge color="emerald">
                         {q.marks} mark{q.marks > 1 ? "s" : ""}
                       </Badge>
+
+                      <Badge
+                        color={
+                          q.subject === "MATH"
+                            ? "indigo"
+                            : q.subject === "PHYSICS"
+                            ? "violet"
+                            : "amber"
+                        }
+                      >
+                        {q.subject}
+                      </Badge>
+
                       {q.questionType === "MCQ" && (
                         <Badge color="slate">{q.options.length} options</Badge>
                       )}
@@ -188,6 +214,7 @@ export default function QuestionManagement() {
                     </div>
                   </div>
                 )}
+
                 {q.questionType === "FILL_IN_THE_BLANKS" && (
                   <div className="mt-5 pt-4 border-t border-slate-200">
                     <p className="text-sm font-semibold text-slate-600 mb-2">

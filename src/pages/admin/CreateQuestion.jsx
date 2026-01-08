@@ -5,6 +5,7 @@ import { AlertCircle, Loader, Upload, X, CheckCircle2 } from "lucide-react";
 
 export default function CreateQuestion() {
   const [formData, setFormData] = useState({
+    subject: "MATH",
     questionText: "",
     questionImage: "",
     questionImagePreview: null,
@@ -36,6 +37,11 @@ export default function CreateQuestion() {
     e.preventDefault();
     setError("");
 
+    if (!formData.subject) {
+      setError("Subject is required");
+      return;
+    }
+
     if (!formData.questionText || !formData.correctAnswer) {
       setError("Question text and correct answer are required");
       return;
@@ -44,6 +50,7 @@ export default function CreateQuestion() {
     setLoading(true);
     try {
       const payload = {
+        subject: formData.subject,
         questionText: formData.questionText,
         questionImage: formData.questionImage || undefined,
         questionType: formData.questionType,
@@ -51,7 +58,6 @@ export default function CreateQuestion() {
         marks: Number(formData.marks),
       };
 
-      // Only include options for MCQ questions
       if (formData.questionType === "MCQ") {
         payload.options = formData.options
           .filter((o) => o.text || o.image)
@@ -59,8 +65,6 @@ export default function CreateQuestion() {
             text: o.text || null,
             image: o.image || null,
           }));
-      } else {
-        payload.options = [];
       }
 
       await questionsAPI.create(payload);
@@ -93,6 +97,24 @@ export default function CreateQuestion() {
           onSubmit={handleSubmit}
           className="mt-8 space-y-8 bg-white border border-gray-200 rounded-xl p-8"
         >
+          {/* Subject */}
+          <section>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Subject *
+            </label>
+            <select
+              value={formData.subject}
+              onChange={(e) =>
+                setFormData({ ...formData, subject: e.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm"
+            >
+              <option value="MATH">Math</option>
+              <option value="PHYSICS">Physics</option>
+              <option value="CHEMISTRY">Chemistry</option>
+            </select>
+          </section>
+
           {/* Question */}
           <section>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -165,7 +187,11 @@ export default function CreateQuestion() {
               <select
                 value={formData.questionType}
                 onChange={(e) =>
-                  setFormData({ ...formData, questionType: e.target.value })
+                  setFormData({
+                    ...formData,
+                    questionType: e.target.value,
+                    correctAnswer: "",
+                  })
                 }
                 className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
               >
@@ -271,7 +297,7 @@ export default function CreateQuestion() {
             </section>
           )}
 
-          {/* FILL IN THE BLANKS */}
+          {/* Fill in the blanks */}
           {formData.questionType === "FILL_IN_THE_BLANKS" && (
             <section>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -279,17 +305,15 @@ export default function CreateQuestion() {
               </label>
               <input
                 type="text"
-                placeholder="Enter the correct answer"
                 value={formData.correctAnswer}
                 onChange={(e) =>
                   setFormData({ ...formData, correctAnswer: e.target.value })
                 }
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full rounded-lg border px-4 py-2 text-sm"
               />
             </section>
           )}
 
-          {/* Submit */}
           <div className="pt-4 border-t">
             <button
               disabled={loading}

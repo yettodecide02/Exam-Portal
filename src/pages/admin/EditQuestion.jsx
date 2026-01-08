@@ -15,17 +15,20 @@ export default function EditQuestion() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
+    subject: "MATH",
     questionText: "",
     questionImage: "",
     questionImagePreview: null,
     questionType: "MCQ",
     correctAnswer: "",
     marks: 1,
-    options: Array(4).fill({
-      text: "",
-      image: "",
-      imagePreview: null,
-    }),
+    options: Array(4)
+      .fill(null)
+      .map(() => ({
+        text: "",
+        image: "",
+        imagePreview: null,
+      })),
   });
 
   const [error, setError] = useState("");
@@ -43,17 +46,27 @@ export default function EditQuestion() {
       const q = res.data.question;
 
       setFormData({
+        subject: q.subject,
         questionText: q.questionText,
         questionImage: q.questionImage || "",
         questionImagePreview: q.questionImage || null,
         questionType: q.questionType,
         correctAnswer: q.correctAnswer,
         marks: Number(q.marks),
-        options: q.options.map((o) => ({
-          text: o.optionText || "",
-          image: o.optionImage || "",
-          imagePreview: o.optionImage || null,
-        })),
+        options:
+          q.options?.length > 0
+            ? q.options.map((o) => ({
+                text: o.optionText || "",
+                image: o.optionImage || "",
+                imagePreview: o.optionImage || null,
+              }))
+            : Array(4)
+                .fill(null)
+                .map(() => ({
+                  text: "",
+                  image: "",
+                  imagePreview: null,
+                })),
       });
     } catch {
       setError("Failed to load question");
@@ -80,6 +93,11 @@ export default function EditQuestion() {
     e.preventDefault();
     setError("");
 
+    if (!formData.subject) {
+      setError("Subject is required");
+      return;
+    }
+
     if (!formData.questionText || !formData.correctAnswer) {
       setError("Question text and correct answer are required");
       return;
@@ -88,16 +106,23 @@ export default function EditQuestion() {
     setUpdating(true);
     try {
       await questionsAPI.update(id, {
+        subject: formData.subject,
         questionText: formData.questionText,
         questionImage: formData.questionImage || undefined,
         questionType: formData.questionType,
         correctAnswer: formData.correctAnswer,
         marks: Number(formData.marks),
-        options: formData.options.map((o) => ({
-          text: o.text || undefined,
-          image: o.image || undefined,
-        })),
+        options:
+          formData.questionType === "MCQ"
+            ? formData.options
+                .filter((o) => o.text || o.image)
+                .map((o) => ({
+                  text: o.text || null,
+                  image: o.image || null,
+                }))
+            : [],
       });
+
       navigate("/admin/questions");
     } catch (err) {
       setError(err.response?.data?.error || "Update failed");
@@ -151,6 +176,24 @@ export default function EditQuestion() {
         )}
 
         <form onSubmit={handleUpdate} className="space-y-6">
+          {/* SUBJECT */}
+          <div className="bg-white border rounded-xl p-6">
+            <label className="text-sm font-medium text-gray-700">
+              Subject *
+            </label>
+            <select
+              value={formData.subject}
+              onChange={(e) =>
+                setFormData({ ...formData, subject: e.target.value })
+              }
+              className="mt-2 w-full border rounded-lg px-3 py-2"
+            >
+              <option value="MATH">Math</option>
+              <option value="PHYSICS">Physics</option>
+              <option value="CHEMISTRY">Chemistry</option>
+            </select>
+          </div>
+
           {/* QUESTION TEXT */}
           <div className="bg-white border rounded-xl p-6">
             <label className="text-sm font-medium text-gray-700">
@@ -222,12 +265,18 @@ export default function EditQuestion() {
               <select
                 value={formData.questionType}
                 onChange={(e) =>
-                  setFormData({ ...formData, questionType: e.target.value })
+                  setFormData({
+                    ...formData,
+                    questionType: e.target.value,
+                    correctAnswer: "",
+                  })
                 }
                 className="mt-2 w-full border rounded-lg px-3 py-2"
               >
                 <option value="MCQ">MCQ</option>
-                <option value="FILL_IN_THE_BLANKS">Fill in the Blanks</option>
+                <option value="FILL_IN_THE_BLANKS">
+                  Fill in the Blanks
+                </option>
               </select>
             </div>
 
@@ -252,7 +301,8 @@ export default function EditQuestion() {
 
               <div className="space-y-4">
                 {formData.options.map((opt, i) => {
-                  const selected = formData.correctAnswer === String(i + 1);
+                  const selected =
+                    formData.correctAnswer === (opt.text || opt.image);
 
                   return (
                     <div
@@ -279,17 +329,20 @@ export default function EditQuestion() {
 
                         <input
                           type="radio"
-                          name="correct"
                           checked={selected}
                           onChange={() =>
                             setFormData({
                               ...formData,
-                              correctAnswer: String(i + 1),
+                              correctAnswer: opt.text || opt.image,
                             })
                           }
                         />
+
                         {selected && (
-                          <CheckCircle2 size={18} className="text-indigo-600" />
+                          <CheckCircle2
+                            size={18}
+                            className="text-indigo-600"
+                          />
                         )}
                       </div>
                     </div>

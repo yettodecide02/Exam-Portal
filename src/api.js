@@ -37,7 +37,9 @@ export const adminAPI = {
   // Reports
   getExamReport: (examId) => api.get(`/admin/exams/${examId}/report`),
   downloadExamReport: (examId) =>
-    api.get(`/admin/exams/${examId}/report/excel`, { responseType: "blob" }),
+    api.get(`/admin/exams/${examId}/report/excel`, {
+      responseType: "blob",
+    }),
 };
 
 // Questions APIs
@@ -86,9 +88,8 @@ export const examKeysAPI = {
 
   getByExam: (examId) =>
     api.get(`/examkeys/${examId}`, {
-      responseType: "blob", 
+      responseType: "blob",
     }),
 
   delete: (keyId) => api.delete(`/examkeys/${keyId}`),
 };
-

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { examsAPI, questionsAPI, examKeysAPI } from "../../api";
+import { useEffect, useState, useMemo } from "react";
 
 import {
   Plus,
@@ -12,6 +12,9 @@ import {
   Trash2,
   ArrowLeft,
 } from "lucide-react";
+
+
+
 
 export default function EditExam() {
   const { id } = useParams();
@@ -42,6 +45,24 @@ export default function EditExam() {
     fetchQuestions();
     fetchExamKey();
   }, [id]);
+
+  const groupedQuestions = useMemo(() => {
+    const order = ["MATH", "PHYSICS", "CHEMISTRY"];
+    return order.map((subject) => ({
+      subject,
+      questions: questions.filter((q) => q.subject === subject),
+    }));
+  }, [questions]);
+
+  const allQuestionIds = useMemo(() => questions.map((q) => q.id), [questions]);
+
+  const isAllSelected =
+    allQuestionIds.length > 0 &&
+    selectedQuestions.length === allQuestionIds.length;
+
+  const toggleSelectAll = () => {
+    setSelectedQuestions(isAllSelected ? [] : allQuestionIds);
+  };
 
   const fetchExam = async () => {
     try {
@@ -307,7 +328,22 @@ export default function EditExam() {
           {/* RIGHT */}
           <div className="col-span-12 lg:col-span-8">
             <div className="flex justify-between mb-4">
-              <h2 className="text-lg font-semibold">Question Bank</h2>
+              <div>
+                <h2 className="text-lg font-semibold">Question Bank</h2>
+
+                {!questionsLoading && questions.length > 0 && (
+                  <label className="mt-2 flex items-center gap-2 text-sm font-medium">
+                    <input
+                      type="checkbox"
+                      checked={isAllSelected}
+                      onChange={toggleSelectAll}
+                      className="h-5 w-5 text-indigo-600"
+                    />
+                    Select All Questions
+                  </label>
+                )}
+              </div>
+
               <Link
                 to="/admin/questions"
                 className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm flex gap-2"
@@ -322,33 +358,54 @@ export default function EditExam() {
                 <Loader2 className="animate-spin" />
               </div>
             ) : (
-              <div className="space-y-3 max-h-[70vh] overflow-y-auto">
-                {questions.map((q) => {
-                  const selected = selectedQuestions.includes(q.id);
-                  return (
-                    <label
-                      key={q.id}
-                      className={`flex gap-3 p-4 border rounded-lg cursor-pointer ${
-                        selected
-                          ? "bg-indigo-50 border-indigo-400"
-                          : "bg-white hover:bg-gray-50"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selected}
-                        onChange={() => toggleQuestion(q.id)}
-                      />
-                      <div className="flex-1">
-                        <p className="font-medium">{q.questionText}</p>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {q.questionType} • {q.marks} marks
-                        </p>
+              <div className="space-y-8 max-h-[70vh] overflow-y-auto">
+                {groupedQuestions.map(
+                  ({ subject, questions }) =>
+                    questions.length > 0 && (
+                      <div key={subject}>
+                        <h3 className="mb-3 text-xs font-semibold uppercase text-gray-500">
+                          {subject}
+                        </h3>
+
+                        <div className="space-y-3">
+                          {questions.map((q) => {
+                            const selected = selectedQuestions.includes(q.id);
+
+                            return (
+                              <label
+                                key={q.id}
+                                className={`flex gap-3 p-4 border rounded-lg cursor-pointer ${
+                                  selected
+                                    ? "bg-indigo-50 border-indigo-400"
+                                    : "bg-white hover:bg-gray-50"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selected}
+                                  onChange={() => toggleQuestion(q.id)}
+                                  className="mt-1"
+                                />
+
+                                <div className="flex-1">
+                                  <p className="font-medium">
+                                    {q.questionText}
+                                  </p>
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    {q.questionType} • {q.marks} marks
+                                  </p>
+                                </div>
+
+                                {selected && (
+                                  <CheckCircle2 className="text-indigo-600" />
+                                )}
+                              </label>
+                            );
+                          })}
+                        </div>
                       </div>
-                      {selected && <CheckCircle2 className="text-indigo-600" />}
-                    </label>
-                  );
-                })}
+                    )
+                )}
               </div>
             )}
           </div>

@@ -11,7 +11,6 @@ import {
   FileText,
 } from "lucide-react";
 
-/* ================== MAIN ================== */
 
 export default function ExamReports() {
   const navigate = useNavigate();
@@ -54,24 +53,32 @@ export default function ExamReports() {
   const downloadExcel = async () => {
     try {
       setDownloading(true);
+
       const res = await adminAPI.downloadExamReport(selectedExam.id);
+
       const blob = new Blob([res.data], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
-      const url = URL.createObjectURL(blob);
+
+      const url = window.URL.createObjectURL(blob);
+
       const a = document.createElement("a");
       a.href = url;
       a.download = `${selectedExam.title.replace(/\s+/g, "_")}_Report.xlsx`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
-    } catch {
+
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
       setError("Failed to download report");
     } finally {
       setDownloading(false);
     }
   };
 
-  /* ================== EXAM LIST ================== */
+
 
   if (!selectedExam || !report) {
     return (
@@ -119,7 +126,6 @@ export default function ExamReports() {
     );
   }
 
-  /* ================== REPORT VIEW ================== */
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -205,7 +211,6 @@ export default function ExamReports() {
   );
 }
 
-/* ================== COMPONENTS ================== */
 
 function Stat({ icon: Icon, label, value, color = "indigo" }) {
   const colors = {
@@ -252,7 +257,6 @@ function ErrorBox({ message }) {
   );
 }
 
-/* ================== TABLES ================== */
 
 function StudentsTable({ data }) {
   return (
