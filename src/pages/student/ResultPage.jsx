@@ -85,7 +85,7 @@ export default function ResultPage() {
     icon = <XCircle size={32} />;
     message = "Average";
   }
-
+  
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-3xl mx-auto space-y-6">
@@ -98,7 +98,7 @@ export default function ResultPage() {
           </div>
 
           <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            {result?.obtainedMarks}/{result?.totalMarks}
+            {result?.finalScore}/{result?.totalMarks}
           </h1>
           <p className="text-gray-600 mb-6 text-lg">
             You scored {Number(percentage).toFixed(2)}%

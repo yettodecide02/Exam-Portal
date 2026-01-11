@@ -51,6 +51,26 @@ export default function TakeExam() {
     }
   };
 
+  const clearAnswer = async (questionId) => {
+    setAnswers((prev) => {
+      const updated = { ...prev };
+      delete updated[questionId];
+      return updated;
+    });
+
+    try {
+      // If your backend supports clearing answers
+      await submissionsAPI.submitAnswer(
+        Number(submissionId),
+        questionId,
+        null // or "" depending on backend expectation
+      );
+    } catch {
+      console.error("Failed to clear answer");
+    }
+  };
+
+
   const handleAnswerChange = (value) => {
     const qId = exam.examQuestions[currentQuestionIndex].question.id;
     setAnswers((prev) => ({ ...prev, [qId]: value }));
@@ -225,6 +245,17 @@ export default function TakeExam() {
               {markedForReview[question.id]
                 ? "Unmark Review"
                 : "Mark for Review"}
+            </button>
+            <button
+              onClick={() => clearAnswer(question.id)}
+              disabled={!answers[question.id]}
+              className={`px-4 py-2 rounded-lg font-medium ${
+                answers[question.id]
+                  ? "bg-red-100 text-red-700 hover:bg-red-200"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed"
+              }`}
+            >
+              Clear Answer
             </button>
 
             <div className="flex gap-3">
