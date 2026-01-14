@@ -14,7 +14,7 @@ export default function QuestionManagement() {
   const [showUsed, setShowUsed] = useState(true);
 
   useEffect(() => {
-    fetchQuestions();
+    fetchQuestions(); 
   }, []);
 
   const fetchQuestions = async () => {
