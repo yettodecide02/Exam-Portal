@@ -51,8 +51,18 @@ export default function StudentDashboard() {
 
   const handleStartExam = async (examId) => {
     const alreadySubmitted = submissions.some(
-      (sub) => sub.examId === examId && sub.submitted
+      (sub) => sub.examId === examId && sub.submitted,
     );
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const specificStudents = import.meta.env.VITE_STUDENTS;
+    const specificExamId = import.meta.env.VITE_EXAMID;
+    
+    if (specificExamId && examId !== specificExamId) {
+      if (specificStudents && !specificStudents.includes(user.rollNo)) {
+        alert("You are not authorized to take this exam.");
+        return;
+      }
+    }
 
     if (alreadySubmitted) {
       alert("You have already completed this exam.");
@@ -67,32 +77,29 @@ export default function StudentDashboard() {
     }
   };
 
-const handleDownloadKey = async (examId, title) => {
-  try {
-    setDownloadingId(examId);
+  const handleDownloadKey = async (examId, title) => {
+    try {
+      setDownloadingId(examId);
 
-    const res = await examKeysAPI.getByExam(examId); // responseType: blob
+      const res = await examKeysAPI.getByExam(examId); // responseType: blob
 
-    const url = window.URL.createObjectURL(
-      new Blob([res.data], { type: "application/pdf" })
-    );
+      const url = window.URL.createObjectURL(
+        new Blob([res.data], { type: "application/pdf" }),
+      );
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${title}-answer-key.pdf`;
-    a.click();
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title}-answer-key.pdf`;
+      a.click();
 
-    window.URL.revokeObjectURL(url);
-  } catch (err) {
-    console.error(err);
-    alert("Failed to download answer key");
-  } finally {
-    setDownloadingId(null);
-  }
-};
-
-
-
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to download answer key");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const getExamStatus = (exam) => {
     const scheduled = exam.scheduledTime ? new Date(exam.scheduledTime) : null;
@@ -155,7 +162,7 @@ const handleDownloadKey = async (examId, title) => {
             const StatusIcon = access.Icon;
 
             const alreadyTaken = submissions.some(
-              (sub) => sub.examId === exam.id && sub.submitted
+              (sub) => sub.examId === exam.id && sub.submitted,
             );
 
             const canStart = access.status === "available" && !alreadyTaken;
